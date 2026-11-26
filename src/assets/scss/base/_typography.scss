@@ -1,3 +1,6 @@
+html {
+  font-size: 10px;
+}
 body {
   font-family:
     'Pretendard',
@@ -7,15 +10,16 @@ body {
     'Noto Sans KR',
     'Malgun Gothic',
     sans-serif;
-  font-size: 1rem;
+  font-size: 1.6rem;
   line-height: 1.6;
   word-break: keep-all; // 한글 단어 단위 줄바꿈
 }
 
 .app-title {
-  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-size: clamp(1.8rem, 4vw, 2rem);
+  margin-bottom: var(--spacing-sm);
 }
 .post-detail-title {
-  font-size: 1.25rem;
+  font-size: 1.8rem;
   margin-bottom: var(--spacing-sm);
 }

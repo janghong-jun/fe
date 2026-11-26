@@ -199,7 +199,9 @@ const App = () => {
             </>
           )}
         </div>
-        {selectedId !== null && <PostDetail id={selectedId} fallback={selectedPost} />}
+        {selectedId !== null && (
+          <PostDetail id={selectedId} fallback={selectedPost} sortOrder={sortOrder} />
+        )}
       </div>
     </main>
   );

@@ -1,43 +1,75 @@
-import { useQuery } from '@tanstack/react-query';
-import { getPost, type Post } from '@/api/posts';
+import { useState } from 'react';
 
-interface PostDetailProps {
+interface Post {
   id: number;
-  fallback?: Post;
+  title: string;
 }
 
-const PostDetail = ({ id }: PostDetailProps) => {
-  const { data, error, isLoading, isFetching, isPlaceholderData, refetch } = useQuery({
-    queryKey: ['post', id],
-    queryFn: ({ signal }) => getPost(id, signal),
-    enabled: id > 0,
-    placeholderData: (previousData) => previousData,
-  });
-  console.log({
-    isPlaceholderData,
-    isFetching,
-    title: data?.title,
-  });
-  return (
-    <>
-      <section className="post-detail" aria-live="polite" aria-busy={isLoading}>
-        {isPlaceholderData && <p>이전 게시글 데이터 표시 중...</p>}
-        {isFetching && <p>불러오는 중...</p>}
-        {error && (
-          <p role="alert" className="post-error">
-            {error.message}
-          </p>
-        )}
+const initialPosts: Post[] = [
+  { id: 1, title: 'React 기초' },
+  { id: 2, title: 'useMemo 학습' },
+  { id: 3, title: '불변성 이해하기' },
+];
 
-        {data && !isLoading && (
-          <article>
-            <h2 className="post-detail-title">{data.title}</h2>
-            <p className="post-detail-body">{data.body}</p>
-          </article>
-        )}
-      </section>
-      <button onClick={() => refetch()}>다시 불러오기</button>
-    </>
+const PostDetail = () => {
+  const [past, setPast] = useState<Post[][]>([]);
+  const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [future, setFuture] = useState<Post[][]>([]);
+
+  const updatePost = (id: number) => {
+    setPast((prev) => [...prev, posts]);
+
+    setPosts((prev) =>
+      prev.map((post) => (post.id === id ? { ...post, title: `${post.title} (수정됨)` } : post)),
+    );
+
+    // 새로운 변경이 생기면 Redo 기록은 초기화
+    setFuture([]);
+  };
+
+  const undo = () => {
+    if (past.length === 0) return;
+
+    const previousPosts = past[past.length - 1];
+
+    setFuture((prev) => [...prev, posts]);
+    setPosts(previousPosts);
+    setPast((prev) => prev.slice(0, -1));
+  };
+
+  const redo = () => {
+    if (future.length === 0) return;
+
+    const nextPosts = future[future.length - 1];
+
+    setPast((prev) => [...prev, posts]);
+    setPosts(nextPosts);
+    setFuture((prev) => prev.slice(0, -1));
+  };
+  return (
+    <div className="innner">
+      <p>게시글 목록</p>
+
+      {posts.map((post) => (
+        <div key={post.id}>
+          <p>{post.title}</p>
+
+          <div className="btns">
+            <button onClick={() => updatePost(post.id)}>수정</button>
+          </div>
+        </div>
+      ))}
+
+      <div className="btns">
+        <button onClick={undo} disabled={past.length === 0}>
+          Undo ({past.length})
+        </button>
+
+        <button onClick={redo} disabled={future.length === 0}>
+          Redo ({future.length})
+        </button>
+      </div>
+    </div>
   );
 };
 
